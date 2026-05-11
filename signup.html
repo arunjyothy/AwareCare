@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Create Account | AwareCare</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+/* BACKGROUND */
+body{
+height:100vh;
+background: radial-gradient(circle at 20% 25%, rgba(255, 60, 90, 0.15), transparent 40%),
+            radial-gradient(circle at 80% 70%, rgba(180, 20, 50, 0.2), transparent 40%),
+            linear-gradient(135deg,#2b0a12,#4a0f1f,#1a050b);
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+/* GLOW */
+body::before{
+content:"";
+position:absolute;
+width:700px;
+height:700px;
+background:radial-gradient(circle,rgba(255,255,255,0.08),transparent 70%);
+filter:blur(90px);
+animation:float 16s infinite alternate ease-in-out;
+}
+@keyframes float{
+from{transform:translate(-140px,-90px);}
+to{transform:translate(140px,90px);}
+}
+
+/* CARD */
+.card{
+position:relative;
+width:380px;
+padding:40px 36px;
+border-radius:30px;
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(28px);
+border:1px solid rgba(255,255,255,0.15);
+box-shadow:0 50px 120px rgba(0,0,0,0.5);
+text-align:center;
+z-index:1;
+animation:fadeUp 1s ease;
+}
+
+@keyframes fadeUp{
+from{opacity:0; transform:translateY(40px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+h2{
+color:#ffffff;
+font-weight:600;
+margin-bottom:25px;
+font-family:'Playfair Display', serif;
+font-size:30px;
+}
+
+/* INPUTS */
+input, select{
+width:100%;
+padding:15px;
+margin:10px 0;
+border-radius:14px;
+border:1px solid rgba(255,255,255,0.2);
+background:rgba(255,255,255,0.08);
+outline:none;
+font-size:14px;
+color:white;
+transition:0.3s;
+}
+
+input::placeholder{
+color:rgba(255,255,255,0.5);
+}
+
+input:focus, select:focus{
+border:1px solid #ff4d6d;
+background:rgba(255,255,255,0.12);
+}
+
+/* LABEL */
+.field-label{
+display:block;
+text-align:left;
+font-size:11px;
+font-weight:600;
+color:rgba(255,255,255,0.6);
+margin-bottom:-6px;
+margin-left:5px;
+text-transform:uppercase;
+}
+
+/* BUTTON */
+button{
+width:100%;
+padding:16px;
+margin-top:18px;
+border-radius:16px;
+border:none;
+font-weight:600;
+cursor:pointer;
+background:linear-gradient(135deg,#ff4d6d,#b3123c);
+color:white;
+box-shadow:0 15px 40px rgba(179,18,60,0.5);
+transition:0.3s;
+}
+
+button:hover{
+transform:translateY(-3px);
+box-shadow:0 25px 60px rgba(179,18,60,0.7);
+}
+
+button:disabled{
+background:#555;
+cursor:not-allowed;
+box-shadow:none;
+}
+
+/* TEXT */
+p{
+margin-top:18px;
+font-size:13px;
+color:rgba(255,255,255,0.6);
+}
+
+a{
+color:#ff4d6d;
+font-weight:600;
+text-decoration:none;
+}
+
+a:hover{
+text-decoration:underline;
+}
+
+/* SUCCESS */
+.hidden { display:none; }
+
+.success-container{
+animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+}
+
+@keyframes popIn{
+from{opacity:0; transform:scale(0.85);}
+to{opacity:1; transform:scale(1);}
+}
+
+/* CHECKMARK */
+.checkmark-circle{
+width:85px;
+height:85px;
+position:relative;
+display:inline-block;
+margin-bottom:20px;
+}
+
+.checkmark-circle .background{
+width:85px;
+height:85px;
+border-radius:50%;
+background:linear-gradient(135deg,#ff4d6d,#b3123c);
+box-shadow:0 10px 30px rgba(179,18,60,0.6);
+position:absolute;
+}
+
+.checkmark-circle .checkmark:after{
+content:"";
+position:absolute;
+height:42px;
+width:20px;
+left:22px;
+top:42px;
+transform-origin:left top;
+border-right:5px solid white;
+border-top:5px solid white;
+transform:scaleX(-1) rotate(135deg);
+animation:checkmark 0.9s ease forwards;
+}
+
+@keyframes checkmark{
+0%{height:0;width:0;}
+20%{height:0;width:20px;}
+100%{height:42px;width:20px;}
+}
+
+/* SUCCESS BUTTON */
+.login-btn-text{
+display:inline-block;
+margin-top:20px;
+color:white;
+text-decoration:none;
+font-weight:600;
+font-size:14px;
+padding:12px 22px;
+border-radius:12px;
+background:rgba(255,255,255,0.08);
+border:1px solid rgba(255,255,255,0.2);
+transition:0.3s;
+}
+
+.login-btn-text:hover{
+background:rgba(255,255,255,0.18);
+transform:translateY(-2px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="signupCard">
+    <h2>Create Account</h2>
+
+    <form id="signupForm">
+        <input id="userName" type="text" placeholder="Full Name" required>
+        <input id="userEmail" type="email" placeholder="Email" required>
+        <input id="userPhone" type="tel" placeholder="Phone Number (with country code)" required>
+
+        <label class="field-label">Date of Birth</label>
+        <input id="userDOB" type="date" required>
+
+        <select id="userSex" required>
+          <option value="" disabled selected>Select Sex</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <input id="userPass" type="password" placeholder="Password" required>
+        <input id="userConfirmPass" type="password" placeholder="Confirm Password" required>
+
+        <button type="submit" id="submitBtn">Register</button>
+    </form>
+
+    <p>
+        Already registered?
+        <a href="login.html">Login</a>
+    </p>
+</div>
+
+<div class="card hidden success-container" id="successCard">
+    <div class="checkmark-circle">
+        <div class="background"></div>
+        <div class="checkmark"></div>
+    </div>
+
+    <h2>Almost Done!</h2>
+
+    <p id="successMsg" style="line-height:1.6;"></p>
+
+    <a href="login.html" class="login-btn-text">Proceed to Login</a>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC3TDkzwIPVeBaIs7QQ6x2K2bkcpXB8nXE",
+    authDomain: "awarecare-47aee.firebaseapp.com",
+    projectId: "awarecare-47aee",
+    storageBucket: "awarecare-47aee.firebasestorage.app",
+    messagingSenderId: "836211389935",
+    appId: "1:836211389935:web:5150a3088b06d8bff2f21a",
+    measurementId: "G-JJMF74PEZ6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const signupForm = document.getElementById("signupForm");
+  const submitBtn = document.getElementById("submitBtn");
+
+  signupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById("userName").value.trim();
+    const email = document.getElementById("userEmail").value.trim();
+    const phone = document.getElementById("userPhone").value.trim();
+    const dob = document.getElementById("userDOB").value;
+    const sex = document.getElementById("userSex").value;
+    const password = document.getElementById("userPass").value;
+    const confirmPass = document.getElementById("userConfirmPass").value;
+
+    if(password !== confirmPass) {
+      alert("Passwords do not match!");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Processing...";
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      await sendEmailVerification(user);
+      await updateProfile(user, { displayName: name });
+
+      await setDoc(doc(db, "users", user.uid), {
+        fullName: name,
+        email: email,
+        phoneNumber: phone,
+        dob: dob,
+        sex: sex,
+        createdAt: new Date(),
+        uid: user.uid
+      });
+
+      document.getElementById("successMsg").innerHTML = 
+        `Registration successful! A verification link has been sent to <b>${email}</b>. Please verify your email before logging in.`;
+
+      document.getElementById("signupCard").classList.add("hidden");
+      document.getElementById("successCard").classList.remove("hidden");
+
+    } catch (error) {
+      console.error(error);
+      alert("Error: " + error.message);
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Register";
+    }
+  });
+</script>
+
+</body>
+</html>

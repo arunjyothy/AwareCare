@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Consultation | AwareGpt 1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://meet.jit.si/external_api.js"></script>
+<style>
+    *{box-sizing:border-box;font-family:'Inter',sans-serif;}
+    body{ margin:0; height:100vh; background:radial-gradient(circle at 20% 25%, #e6e1ff, transparent 40%), radial-gradient(circle at 85% 70%, #cfd4ff, transparent 40%), linear-gradient(135deg,#b9addb,#cfc6ea,#a6a4d3); display:flex; flex-direction: column; overflow: hidden; }
+    
+    .top-nav { width: 100%; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); z-index: 100; }
+    .top-nav h1 { color: #1d2360; margin: 0; font-size: 22px; font-weight: 700; }
+    .leave-btn { background: #ff4757; color: white; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    .leave-btn:hover { background: #ff6b81; }
+
+    /* --- Waiting Room Overlay --- */
+    .waiting-screen {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(255,255,255,0.85); backdrop-filter: blur(15px);
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        z-index: 9999;
+    }
+    .waiting-spinner { width: 50px; height: 50px; border: 5px solid rgba(63, 81, 181, 0.2); border-top-color: #3f51b5; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .waiting-text { font-size: 22px; color: #1d2360; font-weight: 600; }
+    .waiting-sub { font-size: 14px; color: #555; margin-top: 10px; }
+
+    /* --- Main Room Layout --- */
+    .room-container { display: flex; flex: 1; gap: 20px; padding: 20px; max-width: 1400px; margin: 0 auto; width: 100%; height: calc(100vh - 70px); opacity: 0; transition: opacity 0.5s; }
+    
+    .video-section { flex: 2; background: rgba(0, 0, 0, 0.8); border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.2); position: relative; display: flex; flex-direction: column; }
+    #jitsi-container { flex: 1; width: 100%; height: 100%; }
+
+    .chat-section { flex: 1; background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(20px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.6); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.1); transition: 0.5s; }
+    .chat-header { padding: 20px; background: rgba(255,255,255,0.7); border-bottom: 1px solid rgba(0,0,0,0.05); font-weight: 700; color: #1d2360; font-size: 18px; }
+    
+    .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+    .msg-bubble { max-width: 80%; padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.4; position: relative; }
+    .msg-bubble.me { background: #3f51b5; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-bubble.them { background: white; color: #333; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid rgba(0,0,0,0.05); }
+    .msg-sender { font-size: 11px; font-weight: 700; margin-bottom: 4px; opacity: 0.8; }
+
+    .chat-input-area { padding: 15px; background: rgba(255,255,255,0.7); border-top: 1px solid rgba(0,0,0,0.05); display: flex; gap: 10px; }
+    .chat-input-area input { flex: 1; padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); outline: none; font-size: 14px; background: rgba(255,255,255,0.9); }
+    .chat-input-area button { background: #3f51b5; color: white; border: none; padding: 0 20px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    .chat-input-area button:hover { background: #1d2360; }
+</style>
+</head>
+<body>
+
+<div class="waiting-screen" id="waitingScreen">
+    <div class="waiting-spinner"></div>
+    <div class="waiting-text" id="waitingText">Connecting securely...</div>
+    <div class="waiting-sub">Please wait for your doctor to arrive in the room.</div>
+</div>
+
+<div class="top-nav">
+    <h1 id="roomTitle">Live Consultation...</h1>
+    <button class="leave-btn" id="leaveRoomBtn">End & Leave</button>
+</div>
+
+<div class="room-container" id="roomContainer">
+    <div class="video-section" id="videoSection">
+        <div id="jitsi-container"></div>
+    </div>
+
+    <div class="chat-section" id="chatSection">
+        <div class="chat-header">Consultation Chat</div>
+        <div class="chat-messages" id="chatMessages">
+            <p style="text-align:center; color:#888; font-size:12px; margin-top:50%;">Your connection is private and secure.</p>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Type a message...">
+            <button id="sendBtn">Send</button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="consultationroom.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practitioner Login | AwareGpt 1.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        *{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+
+        body {
+            height: 100vh;
+            background: radial-gradient(circle at 15% 20%, #d1f2f1, transparent 40%),
+                        radial-gradient(circle at 85% 75%, #b5c6e0, transparent 40%),
+                        linear-gradient(135deg,#8fa9ba,#a3c1c4,#7a94a8);
+            display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+
+        /* Animated Background Glow */
+        body::before {
+            content: ""; position: absolute; width: 650px; height: 650px;
+            background: radial-gradient(circle,#ffffff33,transparent 70%);
+            filter: blur(80px); animation: moveGlow 14s infinite alternate ease-in-out;
+        }
+        @keyframes moveGlow { from { transform: translate(-140px,-90px); } to { transform: translate(140px,90px); } }
+
+        .login-card {
+            position: relative; width: 380px; padding: 50px 40px; border-radius: 28px;
+            background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(20px);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.3);
+            text-align: center; z-index: 1; border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .dr-icon {
+            width: 60px; height: 60px; background: #2c5e5e; border-radius: 15px; margin: 0 auto 20px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 24px; box-shadow: 0 10px 20px rgba(44, 94, 94, 0.3);
+        }
+
+        h2 { color: #1a3a3a; font-size: 26px; margin-bottom: 8px; font-weight: 700; }
+        p.subtitle { color: #4a6363; font-size: 14px; margin-bottom: 30px; line-height: 1.4; }
+
+        .input-group { text-align: left; margin-bottom: 18px; }
+        .input-group label { display: block; font-size: 11px; font-weight: 700; color: #3d5a5a; margin-left: 5px; margin-bottom: 5px; text-transform: uppercase; }
+        
+        input {
+            width: 100%; padding: 14px 18px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.4);
+            outline: none; font-size: 15px; color: #1a3a3a; transition: 0.3s;
+        }
+        input:focus { border-color: #2c5e5e; background: rgba(255,255,255,0.6); }
+
+        .domain-hint { font-size: 10px; color: #2c5e5e; font-weight: 600; margin-top: 5px; display: block; }
+
+        .btn-login {
+            width: 100%; padding: 16px; margin-top: 10px; border-radius: 14px; border: none;
+            font-weight: 600; cursor: pointer; background: #2c5e5e;
+            color: white; box-shadow: 0 10px 25px rgba(44, 94, 94, 0.3); transition: 0.3s;
+        }
+        .btn-login:hover { background: #1f4444; transform: translateY(-2px); }
+        .btn-login:disabled { background: #555; cursor: not-allowed; }
+
+        .back-link { display: inline-block; margin-top: 25px; font-size: 13px; color: #4a6363; text-decoration: none; font-weight: 600; }
+        .back-link:hover { color: #2c5e5e; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="dr-icon">✚</div>
+        <h2>Doctor Portal</h2>
+        <p class="subtitle">Secure Practitioner Access <br> (Staff Domain Restricted)</p>
+        
+        <form id="doctorLoginForm">
+            <div class="input-group">
+                <label>Official Email</label>
+                <input type="email" id="drEmail" placeholder="practitioner@awarecare.com" required>
+                <span class="domain-hint">Must end with @awarecare.com</span>
+            </div>
+            
+            <div class="input-group">
+                <label>Portal Password</label>
+                <input type="password" id="drPassword" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn-login" id="drLoginBtn">Verify Practitioner</button>
+        </form>
+
+        <a href="Landingpage.html" class="back-link">← Return to Public Home</a>
+    </div>
+
+    <script type="module" src="doctorlogin.js"></script>
+</body>
+</html>

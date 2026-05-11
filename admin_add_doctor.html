@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin | Doctor Registry (Water Ripple)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    /* Monochrome Liquid Glass Theme */
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    
+    body { 
+        margin: 0; min-height: 100vh; 
+        background: #000; 
+        display: flex; justify-content: center; align-items: center; 
+        overflow: hidden; 
+        position: relative;
+    }
+
+    /* --- BACKGROUND BLOBS --- */
+    .blob {
+        position: absolute;
+        filter: blur(80px);
+        opacity: 0.6;
+        animation: slowFloat 18s infinite ease-in-out alternate;
+    }
+    .blob-1 {
+        top: -15%; left: -10%;
+        width: 700px; height: 700px;
+        background: radial-gradient(circle, #fff 0%, #aaa 100%);
+        border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+    }
+    .blob-2 {
+        bottom: -25%; right: -10%;
+        width: 800px; height: 800px;
+        background: radial-gradient(circle, #444 0%, #222 100%);
+        border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+        animation-delay: -6s;
+    }
+
+    @keyframes slowFloat {
+        0% { transform: translate(0, 0) rotate(0deg) scale(1); border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+        100% { transform: translate(60px, -90px) rotate(15deg) scale(1.15); border-radius: 60% 40% 50% 50% / 50% 50% 40% 60%; }
+    }
+
+    /* --- POLISHED WET GLASS CARD --- */
+    .liquid-card {
+        position: relative; 
+        overflow: hidden; /* Keeps ripples strictly inside the glass */
+        background: rgba(255, 255, 255, 0.45); 
+        backdrop-filter: blur(40px); 
+        -webkit-backdrop-filter: blur(40px);
+        width: 600px; padding: 50px; 
+        border-radius: 30px; 
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.9);
+        z-index: 10;
+        border: none;
+    }
+
+    /* --- THE WATER RIPPLE EFFECT --- */
+    .ripple {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        margin-top: -5px;
+        margin-left: -5px;
+        background: transparent;
+        /* The edge of the wave */
+        border: 2px solid rgba(255, 255, 255, 0.6); 
+        border-radius: 50%;
+        pointer-events: none; /* Allows you to click inputs through the waves */
+        animation: ripple-wave 1.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        z-index: 0;
+        box-shadow: 0 0 15px rgba(255,255,255,0.4), inset 0 0 15px rgba(255,255,255,0.2);
+    }
+
+    /* Click generates a much heavier drop */
+    .ripple.heavy {
+        border-width: 4px;
+        box-shadow: 0 0 30px rgba(255,255,255,0.8), inset 0 0 20px rgba(255,255,255,0.5);
+        animation: ripple-wave-heavy 2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    }
+
+    @keyframes ripple-wave {
+        0% { transform: scale(1); opacity: 1; border-width: 4px; }
+        100% { transform: scale(25); opacity: 0; border-width: 0px; }
+    }
+    @keyframes ripple-wave-heavy {
+        0% { transform: scale(1); opacity: 1; border-width: 8px; }
+        100% { transform: scale(40); opacity: 0; border-width: 0px; }
+    }
+
+    /* --- CONTENT STYLING --- */
+    .content-wrapper { position: relative; z-index: 1; }
+    
+    .liquid-card h2 { margin: 0 0 8px 0; color: #000; font-size: 30px; font-weight: 700; text-align: center; letter-spacing: -1px; text-transform: uppercase;}
+    .liquid-card p { color: #222; font-size: 14px; margin-bottom: 40px; text-align: center; font-weight: 500; }
+
+    .form-group { margin-bottom: 24px; }
+    .form-group label { display: block; font-weight: 700; color: #000; font-size: 12px; margin-bottom: 12px; margin-left: 5px; text-transform: uppercase; letter-spacing: 1px;}
+    
+    .form-group input, .form-group select {
+        width: 100%; padding: 16px 22px; border-radius: 50px; 
+        border: 1px solid rgba(255,255,255,0.7); 
+        background: rgba(255,255,255,0.25); 
+        font-size: 14px; outline: none; transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1); 
+        color: #000; font-weight: 600;
+        box-shadow: inset 0 2px 8px rgba(0,0,0,0.02);
+        -webkit-appearance: none; appearance: none;
+    }
+    .form-group input::placeholder { color: #555; font-weight: 400; }
+    
+    .form-group input:focus, .form-group select:focus { 
+        background: rgba(0,0,0,0.85); 
+        border-color: #fff; color: #fff;
+        transform: translateY(-3px) scale(1.01);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), inset 0 0 0 2px rgba(255,255,255,0.5);
+    }
+    .form-group select option { background: black; color: white; }
+
+    .row { display: flex; gap: 20px; }
+    .row .form-group { flex: 1; }
+
+    .submit-btn {
+        width: 100%; padding: 20px; border: none; 
+        background: #000; color: white; border-radius: 50px; 
+        font-weight: 700; font-size: 16px; cursor: pointer; 
+        margin-top: 15px; transition: 0.5s ease-out;
+        box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+        letter-spacing: 2px; text-transform: uppercase;
+    }
+    .submit-btn:hover { 
+        transform: translateY(-4px); background: #111;
+        box-shadow: 0 0 40px rgba(255, 255, 255, 0.2), 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .submit-btn:disabled { background: #333; box-shadow: none; cursor: not-allowed; transform: none; color: #777; }
+
+    #statusMsg { text-align: center; margin-top: 30px; font-weight: 600; font-size: 14px; min-height: 20px;}
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="liquid-card" id="glassCard">
+    <div class="content-wrapper">
+        <h2>Doctor Registry</h2>
+        <p>Securely initialize a monochrome practitioner profile.</p>
+
+        <div class="form-group">
+            <label>Practitioner Full Name</label>
+            <input type="text" id="docName" placeholder="e.g. ADINATH S (WITHOUT 'DR.')">
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Login Email</label>
+                <input type="email" id="docEmail" placeholder="DOCTOR@AWARECARE.COM">
+            </div>
+            <div class="form-group">
+                <label>Secure Password</label>
+                <input type="text" id="docPassword" placeholder="MIN 6 CHARACTERS">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Medical Specialization</label>
+            <input type="text" id="docSpeci" placeholder="E.G. INTERNAL MEDICINE">
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Clinic Location</label>
+                <select id="docLocation">
+                    <option value="Kochi">Kochi</option>
+                    <option value="Alappuzha">Alappuzha</option>
+                    <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Primary Language</label>
+                <select id="docLanguage">
+                    <option value="Malayalam">Malayalam</option>
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Base Fee (₹)</label>
+                <input type="number" id="docFee" value="500">
+            </div>
+        </div>
+
+        <button class="submit-btn" id="registerBtn">Initialize Profile</button>
+        <div id="statusMsg"></div>
+    </div>
+</div>
+
+<script>
+    const card = document.getElementById('glassCard');
+    let lastRippleTime = 0;
+
+    // Generates a wave
+    function createRipple(e, isHeavy = false) {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        if (isHeavy) ripple.classList.add('heavy');
+        
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+
+        card.appendChild(ripple);
+
+        // Remove the element from the DOM after the wave fades out
+        setTimeout(() => {
+            ripple.remove();
+        }, isHeavy ? 2000 : 1500); 
+    }
+
+    // Gentle trail of waves as you move your mouse
+    card.addEventListener('mousemove', (e) => {
+        const now = Date.now();
+        // Limits wave generation to every 80ms for a smooth, performant trail
+        if (now - lastRippleTime < 80) return; 
+        lastRippleTime = now;
+        
+        createRipple(e, false);
+    });
+
+    // A large, heavy water drop when you click
+    card.addEventListener('mousedown', (e) => {
+        createRipple(e, true);
+    });
+</script>
+
+<script type="module" src="admin_add_doctor.js"></script>
+</body>
+</html>

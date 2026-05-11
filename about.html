@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About AwareGpt | AI Health Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <style>
+        /* --- GLOBAL THEME (Matching Dashboard) --- */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --primary: #ff4d6d;
+            --primary-deep: #b3123c;
+            --bg-deep: #1a050b;
+            --glass: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8f0f3;
+            --text-muted: #b09aa5;
+            --text-dim: #7a6570;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            background: radial-gradient(circle at 15% 20%, rgba(255,60,90,0.15), transparent 40%),
+                        linear-gradient(135deg, #1a050b, #2b0a12, #1a050b);
+            color: var(--text-main);
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* --- SIDEBAR SYSTEM --- */
+        .sidebar {
+            position: fixed;
+            left: -290px;
+            top: 0;
+            height: 100%;
+            width: 280px;
+            background: rgba(26, 5, 11, 0.98);
+            backdrop-filter: blur(30px);
+            border-right: 1px solid var(--glass-border);
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            box-shadow: 20px 0 60px rgba(0,0,0,0.5);
+        }
+
+        .sidebar.active { left: 0; }
+
+        .sidebar-header { padding: 30px 24px; border-bottom: 1px solid var(--glass-border); }
+        .sidebar-logo { font-family: 'Playfair Display', serif; font-size: 22px; color: white; }
+        .sidebar-logo span { color: var(--primary); }
+        .sidebar-tagline { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+
+        .sidebar-nav { flex: 1; padding: 15px; display: flex; flex-direction: column; gap: 5px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 77, 109, 0.12);
+            color: var(--primary);
+            transform: translateX(8px);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            z-index: 999;
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main { flex: 1; display: flex; flex-direction: column; position: relative; overflow-y: auto; }
+        
+        .topbar {
+            padding: 16px 26px;
+            display: flex;
+            align-items: center;
+            background: rgba(26, 5, 11, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .menu-btn {
+            width: 42px;
+            height: 42px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .menu-btn:hover { background: rgba(255,255,255,0.1); transform: scale(1.05); }
+
+        .topbar-title { margin-left: 15px; font-weight: 600; font-size: 15px; }
+
+        /* --- ABOUT CONTENT ANIMATIONS --- */
+        .about-container {
+            padding: 60px 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+            animation: fadeInPage 0.8s ease-out;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 5vw, 52px);
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+
+        .info-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            border-radius: 24px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .info-card.show { opacity: 1; transform: translateY(0); }
+
+        .info-card:hover {
+            border-color: var(--primary);
+            background: rgba(255, 77, 109, 0.05);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .card-icon { font-size: 30px; margin-bottom: 15px; display: block; }
+        
+        .mission-box {
+            margin-top: 60px;
+            padding: 30px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, rgba(255,77,109,0.1), transparent);
+            border-left: 4px solid var(--primary);
+        }
+
+        @keyframes fadeInPage {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .about-container { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">Aware<span>Gpt</span> 1.0</div>
+            <div class="sidebar-tagline">AI Health Assistant</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item"><span>💬</span> AI Health Chat</a>
+            <a href="onlinecons.html" class="nav-item"><span>🩺</span> Online Consultation</a>
+            <a href="History.html" class="nav-item"><span>📋</span> Medical History</a>
+            <a href="FindHospt.html" class="nav-item"><span>🏥</span> Find Hospital</a>
+            <a href="about.html" class="nav-item active"><span>ℹ️</span> About AwareGpt</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <button class="menu-btn" id="menuBtn">☰</button>
+            <div class="topbar-title">About AwareGpt</div>
+        </header>
+
+        <section class="about-container">
+            <h1 class="hero-title">Intelligent Care,<br>Everywhere.</h1>
+            <p style="color: var(--text-muted); font-size: 18px; max-width: 700px; line-height: 1.8;">
+                AwareGpt is more than a chatbot. It is a logic-driven medical assistant designed to bridge the gap between initial symptoms and professional clinical care.
+            </p>
+
+            <div class="feature-grid">
+                <div class="info-card">
+                    <span class="card-icon">🧠</span>
+                    <h3 style="color: var(--primary); margin-bottom: 10px;">Diagnostic Logic</h3>
+                    <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">Our engine analyzes symptoms in real-time, asking precise follow-up questions to identify patterns and predict potential conditions.</p>
+                </div>
+                <div class="info-card">
+                    <span class="card-icon">⚡</span>
+                    <h3 style="color: var(--primary); margin-bottom: 10px;">Severity Analysis</h3>
+                    <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">Using a severity-rank algorithm, we immediately flag "Red Flag" symptoms that require emergency room visits or urgent care.</p>
+                </div>
+                <div class="info-card">
+                    <span class="card-icon">🤝</span>
+                    <h3 style="color: var(--primary); margin-bottom: 10px;">Human Integration</h3>
+                    <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">Technology doesn't replace doctors—it empowers them. AwareGpt provides a seamless link to certified medical consultations.</p>
+                </div>
+            </div>
+
+            <div class="mission-box">
+                <h2 style="color: white; margin-bottom: 10px;">Our Vision</h2>
+                <p style="color: var(--text-muted); font-size: 15px;">To build a world where high-quality health advice is instant, free from stigma, and accessible to anyone with a smartphone.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const menuBtn = document.getElementById('menuBtn');
+            const overlay = document.getElementById('sidebarOverlay');
+            const cards = document.querySelectorAll('.info-card');
+
+            // --- 1. Sidebar Toggle Logic ---
+            const toggleMenu = () => {
+                sidebar.classList.toggle('active');
+                overlay.style.display = sidebar.classList.contains('active') ? 'block' : 'none';
+            };
+
+            menuBtn.addEventListener('click', toggleMenu);
+            overlay.addEventListener('click', toggleMenu);
+
+            // --- 2. Staggered Entrance for Cards ---
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('show');
+                }, 200 * (index + 1));
+            });
+        });
+    </script>
+</body>
+</html>

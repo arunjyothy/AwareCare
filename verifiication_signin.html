@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Phone | AwareCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+
+/* Identical Background & Animation */
+body{
+height:100vh;
+background:
+radial-gradient(circle at 15% 20%, #e3ddff, transparent 40%),
+radial-gradient(circle at 85% 75%, #c7ccff, transparent 40%),
+linear-gradient(135deg,#b9addb,#cfc6ea,#a6a4d3);
+display:flex; justify-content:center; align-items:center; overflow:hidden;
+}
+
+body::before{
+content:""; position:absolute; width:650px; height:650px;
+background:radial-gradient(circle,#ffffff55,transparent 70%);
+filter:blur(70px); animation:moveGlow 14s infinite alternate ease-in-out;
+}
+
+@keyframes moveGlow{ from{transform:translate(-140px,-90px);} to{transform:translate(140px,90px);} }
+
+.card{
+position:relative; width:360px; padding:40px 30px; border-radius:22px;
+background:rgba(255,255,255,0.18); backdrop-filter:blur(18px);
+box-shadow: 0 30px 70px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.45);
+text-align:center; z-index: 1;
+}
+
+h2{ color:#1d2360; font-weight:600; margin-bottom:10px; }
+p { color:#444a7a; font-size:13px; margin-bottom:20px; line-height:1.4; }
+
+input{
+width:100%; padding:15px; margin:10px 0; border-radius:13px;
+border:1px solid rgba(255,255,255,0.45); background:rgba(255,255,255,0.35);
+color: #1d2360; outline:none; font-size:16px; text-align: center;
+}
+
+button{
+width:100%; padding:15px; margin-top:10px; border-radius:15px; border:none;
+background:linear-gradient(135deg,#5b6ee1,#3f51b5); color:white;
+cursor:pointer; font-weight:600; transition: 0.25s;
+}
+
+button:hover{ transform:translateY(-2px); box-shadow:0 12px 28px rgba(63,81,181,0.4); }
+
+#recaptcha-container { margin: 15px 0; display: flex; justify-content: center; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h2 id="ui-title">Phone Verification</h2>
+    <p id="ui-msg">We need to verify your number before you can access the dashboard.</p>
+
+    <div id="step-send">
+        <input id="phoneNumber" type="tel" placeholder="+91XXXXXXXXXX" value="+91">
+        <div id="recaptcha-container"></div>
+        <button id="onSignInSubmit">Send Verification Code</button>
+    </div>
+
+    <div id="step-verify" class="hidden">
+        <input id="verificationCode" type="text" placeholder="6-Digit Code" maxlength="6">
+        <button id="confirmCodeBtn">Verify & Finish</button>
+    </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+  import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC3TDkzwIPVeBaIs7QQ6x2K2bkcpXB8nXE",
+    authDomain: "awarecare-47aee.firebaseapp.com",
+    projectId: "awarecare-47aee",
+    storageBucket: "awarecare-47aee.firebasestorage.app",
+    messagingSenderId: "836211389935",
+    appId: "1:836211389935:web:5150a3088b06d8bff2f21a",
+    measurementId: "G-JJMF74PEZ6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // 1. Set up the reCAPTCHA verifier
+  window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+    'size': 'normal',
+    'callback': (response) => {
+      // reCAPTCHA solved, allow signInWithPhoneNumber.
+    }
+  });
+
+  // 2. Function to Send SMS
+  document.getElementById("onSignInSubmit").addEventListener("click", () => {
+    const phoneNumber = document.getElementById("phoneNumber").value;
+    const appVerifier = window.recaptchaVerifier;
+
+    signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+      .then((confirmationResult) => {
+        // SMS sent. Prompt user to type the code from the message
+        window.confirmationResult = confirmationResult;
+        
+        // Switch UI
+        document.getElementById("step-send").classList.add("hidden");
+        document.getElementById("step-verify").classList.remove("hidden");
+        document.getElementById("ui-title").innerText = "Enter OTP";
+        document.getElementById("ui-msg").innerText = "Please enter the 6-digit code sent to your phone.";
+        
+      }).catch((error) => {
+        alert("Error: " + error.message);
+        if (window.grecaptcha) window.grecaptcha.reset();
+      });
+  });
+
+  // 3. Function to Confirm OTP
+  document.getElementById("confirmCodeBtn").addEventListener("click", () => {
+    const code = document.getElementById("verificationCode").value;
+    
+    window.confirmationResult.confirm(code).then((result) => {
+      // User signed in successfully.
+      const user = result.user;
+      alert("Verification Successful!");
+      window.location.href = "dashboard.html";
+    }).catch((error) => {
+      alert("Invalid Code. Please try again.");
+    });
+  });
+</script>
+
+</body>
+</html>

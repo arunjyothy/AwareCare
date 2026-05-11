@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AwareCare | Elite AI Medical Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --primary-glow: rgba(255, 77, 109, 0.4);
+            --bg-black: #050102;
+            --surface: #120a0c;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-dim: #94868b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- Animated Background Engine --- */
+        .bg-glow {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 77, 109, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(179, 18, 60, 0.08) 0%, transparent 40%);
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 25px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: 0.4s;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            cursor: pointer;
+        }
+        .logo span { color: var(--primary); }
+
+        .nav-actions { display: flex; gap: 20px; align-items: center; }
+        
+        .btn-link {
+            background: transparent; border: none;
+            color: var(--text-dim); cursor: pointer;
+            font-weight: 600; font-size: 14px;
+            transition: 0.3s;
+        }
+        .btn-link:hover { color: var(--text-main); }
+
+        .btn-glass {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 12px 24px; border-radius: 14px;
+            color: white; font-weight: 600;
+            cursor: pointer; transition: 0.3s;
+        }
+        .btn-glass:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+        .btn-crimson {
+            background: var(--primary);
+            color: white; padding: 12px 28px;
+            border: none; border-radius: 14px;
+            font-weight: 700; cursor: pointer;
+            box-shadow: 0 8px 25px var(--primary-glow);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-crimson:hover { transform: scale(1.05); box-shadow: 0 12px 35px var(--primary-glow); }
+
+        /* --- Hero Section --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .hero-badge {
+            background: rgba(255, 77, 109, 0.1);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 77, 109, 0.2);
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(50px, 10vw, 110px);
+            line-height: 0.95;
+            margin-bottom: 30px;
+            font-weight: 800;
+            letter-spacing: -3px;
+        }
+
+        .hero p {
+            color: var(--text-dim);
+            font-size: clamp(16px, 2vw, 20px);
+            max-width: 700px;
+            margin-bottom: 50px;
+        }
+
+        /* --- Interactive Bento Grid --- */
+        .bento-section { padding: 120px 8%; background: var(--bg-black); }
+        
+        .section-header { margin-bottom: 80px; text-align: center; }
+        .section-header h2 { font-size: 48px; font-family: 'Playfair Display', serif; margin-bottom: 15px; }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: repeat(2, 300px);
+            gap: 25px;
+        }
+
+        .bento-item {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.5s;
+        }
+
+        .bento-item:hover { border-color: var(--primary); transform: translateY(-5px); }
+
+        .bento-item.large { grid-column: span 8; }
+        .bento-item.small { grid-column: span 4; }
+
+        .item-icon { font-size: 40px; margin-bottom: 20px; display: block; }
+        .item-tag { color: var(--primary); font-weight: 700; font-size: 12px; text-transform: uppercase; margin-bottom: 10px; display: block;}
+
+        /* --- Footer (Black & White Theme) --- */
+        footer {
+            background: #000;
+            padding: 100px 8% 40px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 100px;
+            margin-bottom: 80px;
+        }
+
+        .footer-logo { font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 20px; }
+        .footer-logo span { color: var(--primary); }
+
+        .contact-link {
+            color: white; font-size: 24px; text-decoration: none;
+            font-weight: 700; transition: 0.3s;
+        }
+        .contact-link:hover { color: var(--primary); }
+
+        .footer-bottom {
+            padding-top: 40px;
+            border-top: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #555;
+            font-size: 14px;
+        }
+
+        /* --- Animations --- */
+        .reveal { opacity: 0; transform: translateY(40px); transition: 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 992px) {
+            .bento-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+            .bento-item.large, .bento-item.small { grid-column: span 1; }
+            .footer-grid { grid-template-columns: 1fr; gap: 50px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <nav id="navbar">
+        <div class="logo">Aware<span>Care</span></div>
+        <div class="nav-actions">
+            <button id="navLogin" class="btn-link">Login</button>
+            <button id="doctorLogin" class="btn-glass">Doctor Portal</button>
+            <button id="navGetStarted" class="btn-crimson">Get Started</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-badge reveal">✦ Experience the future of medicine</div>
+        <h1 class="reveal">Intelligence<br>that <span style="color:var(--primary)">Saves.</span></h1>
+        <p class="reveal">AwareCare is a professional-grade medical ecosystem. Analyze symptoms, manage clinical records, and connect with surgeons—all through high-fidelity AI.</p>
+        <button id="mainGetStarted" class="btn-crimson reveal" style="padding: 20px 60px; font-size: 18px;">Start Diagnostic Session</button>
+    </section>
+
+    <section class="bento-section">
+        <div class="section-header reveal">
+            <h2>Clinical Capabilities</h2>
+        </div>
+        <div class="bento-grid">
+            <div class="bento-item large reveal">
+                <span class="item-tag">Precision Engine</span>
+                <span class="item-icon">🩺</span>
+                <h3>AI Symptom Analysis</h3>
+                <p style="color:var(--text-dim); margin-top:15px; max-width: 400px;">Our proprietary NLP engine cross-references thousands of medical conditions to provide instant, high-accuracy triage reports.</p>
+            </div>
+            <div class="bento-item small reveal">
+                <span class="item-tag">Secure</span>
+                <span class="item-icon">🔐</span>
+                <h3>Bio-Encryption</h3>
+                <p style="color:var(--text-dim); margin-top:15px;">Military-grade security for your medical data.</p>
+            </div>
+            <div class="bento-item small reveal">
+                <span class="item-tag">Connected</span>
+                <span class="item-icon">🏥</span>
+                <h3>ER Locator</h3>
+                <p style="color:var(--text-dim); margin-top:15px;">Instant hospital finding based on live ER wait times.</p>
+            </div>
+            <div class="bento-item large reveal">
+                <span class="item-tag">Modern History</span>
+                <span class="item-icon">📋</span>
+                <h3>Universal Medical Passport</h3>
+                <p style="color:var(--text-dim); margin-top:15px; max-width: 400px;">Access your entire history—from vaccines to surgery logs—instantly, anywhere in the world.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid reveal">
+            <div>
+                <div class="footer-logo">Aware<span>Care</span></div>
+                <p style="color:#666; margin-bottom: 30px; max-width: 400px;">Providing a seamless digital infrastructure for the global medical community.</p>
+                <a href="mailto:awarecare33@gmail.com" class="contact-link">awarecare33@gmail.com</a>
+            </div>
+            <div>
+                <h4 style="margin-bottom:20px; color:white;">Platform</h4>
+                <p style="color:#444; margin-bottom:10px;">Diagnostic AI</p>
+                <p style="color:#444; margin-bottom:10px;">Telehealth</p>
+                <p style="color:#444; margin-bottom:10px;">Cloud Records</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom:20px; color:white;">Legal</h4>
+                <p style="color:#444; margin-bottom:10px;">Privacy Policy</p>
+                <p style="color:#444; margin-bottom:10px;">Terms of Service</p>
+                <p style="color:#444; margin-bottom:10px;">Compliance</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 AwareCare AI. All medical data is AI-processed.</p>
+            <p>Built for the Modern Surgeon.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="Landingpage.js"></script>
+    <script>
+        // Scroll Reveal Script
+        const handleReveal = () => {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(el => {
+                const revealTop = el.getBoundingClientRect().top;
+                if (revealTop < window.innerHeight - 100) {
+                    el.classList.add('active');
+                }
+            });
+        };
+        window.addEventListener('scroll', handleReveal);
+        window.addEventListener('load', handleReveal);
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if(window.scrollY > 50) nav.style.padding = '15px 5%';
+            else nav.style.padding = '25px 5%';
+        });
+    </script>
+</body>
+</html>

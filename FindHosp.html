@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AwareCare | Neural Hospital Finder</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --primary-dark: #b3123c;
+            --bg-black: #0a0104;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg-black); color: white; overflow: hidden; }
+        #map { height: 100vh; width: 100vw; z-index: 1; }
+
+        /* --- SIDEBAR (Matching Dashboard) --- */
+        .sidebar {
+            position: fixed; left: -300px; top: 0; width: 280px; height: 100%;
+            background: rgba(10, 1, 4, 0.98); backdrop-filter: blur(30px);
+            border-right: 1px solid var(--glass-border); transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: 2000; display: flex; flex-direction: column;
+        }
+        .sidebar.active { left: 0; box-shadow: 20px 0 60px rgba(0,0,0,0.8); }
+        .sidebar-header { padding: 35px 25px; border-bottom: 1px solid var(--glass-border); }
+        .sidebar-logo { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 800; }
+        .sidebar-logo span { color: var(--primary); }
+        .sidebar-nav { padding: 25px 15px; flex-grow: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 15px 20px; 
+            color: #94868b; text-decoration: none; border-radius: 14px; 
+            transition: 0.3s; margin-bottom: 8px; font-weight: 500;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255, 77, 109, 0.12); color: var(--primary); }
+
+        /* --- TOP UI --- */
+        .top-ui {
+            position: absolute; top: 25px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; display: flex; align-items: center; gap: 15px;
+            background: rgba(10, 1, 4, 0.7); backdrop-filter: blur(20px);
+            padding: 10px 25px; border-radius: 50px; border: 1px solid var(--glass-border);
+        }
+        .menu-trigger {
+            background: var(--primary); border: none; color: white;
+            width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+        }
+
+        /* --- MODES --- */
+        .mode-container {
+            position: absolute; top: 95px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; display: flex; gap: 10px; background: rgba(0,0,0,0.4);
+            padding: 6px; border-radius: 16px; backdrop-filter: blur(10px);
+        }
+        .mode-btn {
+            background: transparent; border: none; color: #94868b;
+            padding: 10px 20px; border-radius: 12px; cursor: pointer; 
+            font-size: 13px; font-weight: 600; transition: 0.3s;
+        }
+        .mode-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 15px var(--primary); }
+
+        /* --- ACTION UI --- */
+        .scan-action { position: absolute; bottom: 40px; right: 35px; z-index: 1000; }
+        .btn-scan-main {
+            width: 75px; height: 75px; border-radius: 50%; border: none;
+            background: var(--primary); color: white; font-size: 28px; cursor: pointer;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.4); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-scan-main:hover { transform: scale(1.1) rotate(15deg); }
+
+        /* --- HOSPITAL INFO OVERLAY --- */
+        #infoBox {
+            position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%);
+            z-index: 1001; width: 92%; max-width: 420px;
+            background: linear-gradient(165deg, #2b0a12, #0a0104);
+            border: 1px solid var(--glass-border); border-radius: 30px; padding: 28px; 
+            display: none; box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+            animation: emerge 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        @keyframes emerge { from { transform: translate(-50%, 50px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+        .info-title { font-family: 'Playfair Display', serif; font-size: 22px; color: white; margin-bottom: 8px; }
+        .info-row { display: flex; gap: 20px; color: #94868b; font-size: 14px; margin-bottom: 20px; }
+        .info-row span b { color: var(--primary); }
+
+        .btn-navigate {
+            width: 100%; padding: 16px; border-radius: 15px; border: none;
+            background: var(--primary); color: white; font-weight: 700; cursor: pointer;
+            transition: 0.3s; font-size: 15px;
+        }
+        .btn-navigate:hover { background: #ff758c; letter-spacing: 1px; }
+
+        .loader {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 3000; background: rgba(0,0,0,0.9); padding: 25px 45px;
+            border-radius: 20px; display: none; border: 1px solid var(--primary);
+            font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">Aware<span>Care</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">💬 Health Chat</a>
+            <a href="onlinecons.html" class="nav-item">🩺 Consultation</a>
+            <a href="History.html" class="nav-item">📋 History</a>
+            <a href="FindHosp.html" class="nav-item active">🏥 Find Hospital</a>
+            <a href="about.html" class="nav-item">ℹ️ About Us</a>
+        </nav>
+    </div>
+
+    <div class="top-ui">
+        <button class="menu-trigger" id="menuBtn">☰</button>
+        <span style="font-weight: 700; font-size: 13px; letter-spacing: 2px; color: #fff;">SMART LOCATOR</span>
+    </div>
+
+    <div class="mode-container">
+        <button class="mode-btn active" onclick="setMode(this, 'emergency')">🚑 Emergency</button>
+        <button class="mode-btn" onclick="setMode(this, 'quick')">⚡ Quick Access</button>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="scan-action">
+        <button class="btn-scan-main" id="scanBtn">🛰️</button>
+    </div>
+
+    <div id="infoBox"></div>
+    <div class="loader" id="loader">Neural Scan Active...</div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="FindHosp.js"></script>
+</body>
+</html>
